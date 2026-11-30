@@ -1,25 +1,18 @@
 { config, lib, pkgs, ... }:
 let
   rosDistro = "jazzy";
-  rosPkgs = pkgs.rosPackages.${rosDistro};
+  rosPkgs = (import ./overlay.nix null null) pkgs.rosPackages.${rosDistro};
 
   # One env with everything the nodes need at runtime
   rosEnv = rosPkgs.buildEnv {
-    paths = with rosPkgs; [ ros-core my-controller my-perception my-lidar-driver ];
+    paths = with rosPkgs; #[ ros-core my-controller my-perception my-lidar-driver ];
   };
 
   nodes = {
-    lidar = {
-      args = "launch my_lidar_driver driver.launch.py";
-      groups = [ "dialout" ];
-    };
-    perception = {
-      args = "run my_perception segmenter";
-      groups = [ "video" ];
-    };
     controller = {
-      args = "launch my_car controller.launch.py";
+      args = "launch storm_bringup simulation.launch.py";
       restartIfChanged = false;   # don't restart mid-drive on a deploy
+      groups = [ "video", "dialout" ];
     };
   };
 
@@ -54,7 +47,7 @@ in
   users.groups.ros = { };
 
   systemd.targets.ros-stack = {
-    description = "ROS 2 car stack";
+    description = "Project STORM Rover Stack";
     wantedBy = [ "multi-user.target" ];
   };
 
