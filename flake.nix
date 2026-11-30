@@ -9,6 +9,8 @@
     disko.url = "github:nix-community/disko"; # was missing
     disko.inputs.nixpkgs.follows = "nixpkgs";
     nixos-facter-modules.url = "github:numtide/nixos-facter-modules";
+
+    colmena.url = "github:nix-community/colmena";
   };
 
   outputs = { self, nix-ros-overlay, nixpkgs, jetpack, disko, nixos-facter-modules, ... }@inputs:
@@ -31,14 +33,40 @@
         nix-ros-overlay.overlays.default
         rosDistroOverlays
       ];
+
+      # Colmena hive information
+      colmenaHive = colmena.lib.makeHive {
+        meta = {
+          nixpkgs = import nixpkgs {
+            system = "x86_64-linux";
+            overlays = [];
+          };
+        };
+
+        # Also see the non-Flakes hive.nix example above.
+        host-a = { name, nodes, pkgs, ... }: {
+          boot.isContainer = true;
+          time.timeZone = nodes.host-b.config.time.timeZone;
+        };
+        host-b = {
+          deployment = {
+            targetHost = "somehost.tld";
+            targetPort = 1234;
+            targetUser = "luser";
+          };
+          boot.isContainer = true;
+          time.timeZone = "America/Los_Angeles";
+        };
+      };
     in
     {
       nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
         modules = [
           disko.nixosModules.disko
-          ./configuration.nix
-          ./hardware-configuration.nix
+          ./os/configuration.nix
+          ./os/hardware-configuration.nix
+          ./os/ros-services.nix
           jetpack.nixosModules.default
 
           ({ pkgs, ... }: {

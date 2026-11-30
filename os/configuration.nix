@@ -89,15 +89,6 @@
     defaultNetwork.settings.dns_enabled = true; # Required for containers under podman-compose to be able to talk to each other.
   };
 
-  services.tailscale = {
-    # Enable tailscale at startup
-    enable = true;
-
-    # If you would like to use a preauthorized key, set
-    # authKeyFile = "/run/secrets/tailscale_key";
-    # Note: maximum expire time is 90 days
-  };
-
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   environment.systemPackages = with pkgs; [
     podman
@@ -107,6 +98,7 @@
     git
     neovim
     wget
+    btop
   ];
 
   # Enable GPU support - needed even for CUDA and containers
