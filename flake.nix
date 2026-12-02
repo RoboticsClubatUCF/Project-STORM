@@ -11,9 +11,10 @@
     nixos-facter-modules.url = "github:numtide/nixos-facter-modules";
 
     colmena.url = "github:nix-community/colmena";
+    colmena.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { self, nix-ros-overlay, nixpkgs, jetpack, disko, nixos-facter-modules, ... }@inputs:
+  outputs = { self, nix-ros-overlay, nixpkgs, jetpack, disko, nixos-facter-modules, colmena, ... }@inputs:
     let
       rosDistro = "jazzy";
 
@@ -35,54 +36,47 @@
       ];
 
       # Colmena hive information
-      colmenaHive = colmena.lib.makeHive {
-        meta = {
-          nixpkgs = import nixpkgs {
-            system = "x86_64-linux";
-            overlays = [];
-          };
+      curiosityModule = { config, pkgs, ... }: {
+        deployment = {
+          targetHost = "192.168.1.64";
+          targetUser = "nixos";
+          buildOnTarget = false;
         };
-
-        # Also see the non-Flakes hive.nix example above.
-        host-a = { name, nodes, pkgs, ... }: {
-          boot.isContainer = true;
-          time.timeZone = nodes.host-b.config.time.timeZone;
-        };
-        host-b = {
-          deployment = {
-            targetHost = "somehost.tld";
-            targetPort = 1234;
-            targetUser = "luser";
-          };
-          boot.isContainer = true;
-          time.timeZone = "America/Los_Angeles";
-        };
+        imports = [
+          disko.nixosModules.disko
+          jetpack.nixosModules.default
+          ./os/configuration.nix
+          ./os/hardware-configuration.nix
+          ./os/services.nix
+        ];
+        nixpkgs.overlays = overlays;
       };
     in
     {
-      nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
+      colmena = {
+        meta = {
+          nixpkgs = import nixpkgs {
+            system = "aarch64-linux";
+            inherit overlays;
+            config = {
+              allowUnfree = true;
+              cudaSupport = true;
+              cudaCapabilities = [ "8.7" ];
+            };
+          };
+          specialArgs = { inherit inputs; };
+        };
+        curiosity = curiosityModule;
+      };
+
+      nixosConfigurations.curiosity = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
         modules = [
-          disko.nixosModules.disko
-          ./os/configuration.nix
-          ./os/hardware-configuration.nix
-          ./os/ros-services.nix
-          jetpack.nixosModules.default
-
-          ({ pkgs, ... }: {
-            nixpkgs.overlays = overlays;
-
-            environment.systemPackages = [
-              (pkgs.rosPackages.${rosDistro}.buildEnv {
-                paths = with pkgs.rosPackages.${rosDistro}; [
-                  ros-core
-                  # add your own packages from ./overlay.nix here
-                ];
-              })
-            ];
-          })
+          colmena.nixosModules.deploymentOptions
+          curiosityModule
         ];
       };
+      nixosConfigurations.nixos = self.nixosConfigurations.curiosity;
     }
     // nix-ros-overlay.inputs.flake-utils.lib.eachDefaultSystem (system:
       let
@@ -99,7 +93,14 @@
       });
 
   nixConfig = {
-    extra-substituters = [ "https://ros.cachix.org" ];
-    extra-trusted-public-keys = [ "ros.cachix.org-1:dSyZxI8geDCJrwgvCOHDoAfOm5sV1wCPjBkKL+38Rvo=" ];
+    extra-platforms = [ "aarch64-linux" ];
+    extra-substituters = [
+      "https://ros.cachix.org"
+      "https://jetpack-nixos.cachix.org"
+    ];
+    extra-trusted-public-keys = [
+      "ros.cachix.org-1:dSyZxI8geDCJrwgvCOHDoAfOm5sV1wCPjBkKL+38Rvo="
+      "jetpack-nixos.cachix.org-1:5ABFxdtLamfzsskWVsddtw6nnslTUuqAcbOHL40GsTU="
+    ];
   };
 }

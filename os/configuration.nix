@@ -3,10 +3,11 @@
     ./disk-layout.nix
   ];
 
-  nix.nixPath = [
+  nix.settings.nix-path = [
     "nixos-config=/etc/nixos/configuration.nix"
     "nixpkgs=/nix/var/nix/profiles/per-user/root/channels/nixpkgs"
   ];
+  system.stateVersion = "24.11";
 
   boot.loader.grub.device = "nodev";
   boot.loader.grub.efiSupport = true;
@@ -61,6 +62,7 @@
         prefixLength = 24;
       } ];
     };
+    firewall.trustedInterfaces = [ "eth0" ];
     firewall.allowedTCPPorts = [
       22
       25565
@@ -68,6 +70,7 @@
       80
       40111
       8080
+      8765
       9120
     ];
     defaultGateway = "192.168.1.1";
@@ -76,11 +79,10 @@
 
   nixpkgs.config.allowUnfree = true;
 
-  # hardware.nvidia-container-toolkit.enable = true;
+  hardware.nvidia-container-toolkit.enable = true;
   virtualisation.docker = {
     enable = true;
     enableOnBoot = true;
-    enableNvidia = true;
   };
 
   virtualisation.podman = {
@@ -104,11 +106,4 @@
   # Enable GPU support - needed even for CUDA and containers
   hardware.graphics.enable = true;
 
-  services.xserver.videoDrivers = [ "nvidia" ];
-  hardware.nvidia = {
-    modesetting.enable = true;
-    open = false;
-    nvidiaSettings = true;
-    # package = config.boot.kernelPackages.nvidiaPackages.production;
-  };
 }
