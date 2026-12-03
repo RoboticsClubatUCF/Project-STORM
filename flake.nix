@@ -96,11 +96,9 @@
     extra-platforms = [ "aarch64-linux" ];
     extra-substituters = [
       "https://ros.cachix.org"
-      "https://jetpack-nixos.cachix.org"
     ];
     extra-trusted-public-keys = [
       "ros.cachix.org-1:dSyZxI8geDCJrwgvCOHDoAfOm5sV1wCPjBkKL+38Rvo="
-      "jetpack-nixos.cachix.org-1:5ABFxdtLamfzsskWVsddtw6nnslTUuqAcbOHL40GsTU="
     ];
   };
 }
