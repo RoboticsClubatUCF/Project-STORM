@@ -11,6 +11,7 @@
 pkgs.mkShell {
   name = "ros2nix ${rosDistro} shell";
   packages = [
+    pkgs.colmena
     (pkgs.rosPackages.${rosDistro}.buildEnv {
       wrapPrograms = false;
       paths =
