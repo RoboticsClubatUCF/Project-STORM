@@ -26,7 +26,15 @@
         ) rosPackages;
 
       rosDistroOverlays = final: prev: {
-        rosPackages = applyDistroOverlay (import ./overlay.nix) prev.rosPackages;
+        ceres-solver = prev.ceres-solver.override { cudaSupport = false; };
+        rosPackages = applyDistroOverlay (rfinal: rprev:
+          (import ./overlay.nix rfinal rprev) // {
+            slam-toolbox = rprev.slam-toolbox.overrideAttrs (old: {
+              nativeBuildInputs = (old.nativeBuildInputs or [ ])
+                ++ (final.lib.optional (final.config.cudaSupport or false) final.cudaPackages.cuda_nvcc);
+            });
+          }
+        ) prev.rosPackages;
       };
 
       # Order matters: the base overlay must come first
@@ -68,6 +76,7 @@
         };
         curiosity = curiosityModule;
       };
+      colmenaHive = colmena.lib.makeHive self.outputs.colmena;
 
       nixosConfigurations.curiosity = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
@@ -88,7 +97,7 @@
         devShells.default = import ./shell.nix {
           inherit pkgs rosDistro;
           extraPkgs = { };
-          extraPaths = [ ];
+          extraPaths = [ pkgs.colmena ];
         };
       });
 
