@@ -96,9 +96,11 @@
     extra-platforms = [ "aarch64-linux" ];
     extra-substituters = [
       "https://ros.cachix.org"
+      "http://100.88.115.111:8080/c/admin/storm"
     ];
     extra-trusted-public-keys = [
       "ros.cachix.org-1:dSyZxI8geDCJrwgvCOHDoAfOm5sV1wCPjBkKL+38Rvo="
+      "storm:RTLiL/cOBRghdd9rDH6BDq9d2A0dJ93bUlnfdZ3xin4="
     ];
   };
 }
