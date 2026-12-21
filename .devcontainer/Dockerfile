@@ -1,5 +1,7 @@
 FROM osrf/ros:jazzy-desktop-full
 
+LABEL org.opencontainers.image.source=https://github.com/roboticsclubatucf/project-storm
+
 ENV ROS_DISTRO=$ROS_DISTRO
 ENV DEBIAN_FRONTEND=noninteractive
 

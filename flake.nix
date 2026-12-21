@@ -31,7 +31,8 @@
           (import ./overlay.nix rfinal rprev) // {
             slam-toolbox = rprev.slam-toolbox.overrideAttrs (old: {
               nativeBuildInputs = (old.nativeBuildInputs or [ ])
-                ++ (final.lib.optional (final.config.cudaSupport or false) final.cudaPackages.cuda_nvcc);
+                ++ (final.lib.optional (final.config.cudaSupport or false) final.cudaPackages.cuda_nvcc)
+                ++ (final.lib.optional (final.config.cudaSupport or false) final.cudaPackages.libcublas);
             });
           }
         ) prev.rosPackages;
