@@ -71,6 +71,10 @@ in
     wants = [ "can0-bringup.service" ];
     wantedBy = [ "multi-user.target" ];
 
+    #  I think this might be a better way to setup the environment for the service.
+    # inherit (config.systemd.services.ros-bringup.environment)
+    # ROS_DISTRO ROS_DOMAIN_ID RMW_IMPLEMENTATION
+    # AMENT_PREFIX_PATH PYTHONPATH HOME ROS_LOG_DIR;
     environment = {
       ROS_DISTRO = rosDistro;
       ROS_DOMAIN_ID = "42";

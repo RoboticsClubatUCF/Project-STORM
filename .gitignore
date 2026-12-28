@@ -9,3 +9,6 @@ __pycache__/
 *.pyc
 .ruff_cache/
 devshell**
+*.iso
+result/*
+result

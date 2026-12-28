@@ -66,7 +66,7 @@
         meta = {
           nixpkgs = import nixpkgs {
             system = "aarch64-linux";
-            inherit overlays;
+            # inherit overlays;
             config = {
               allowUnfree = true;
               cudaSupport = true;
