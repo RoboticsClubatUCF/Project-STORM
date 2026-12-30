@@ -104,6 +104,7 @@
   };
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.trusted-users = [ "root" "nixos" ];
   environment.systemPackages = with pkgs; [
     podman
     podman-tui
