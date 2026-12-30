@@ -23,6 +23,17 @@
   # Fixes a known issue with the image builder falling back on the AGX based power config for orin nano super instead of the proper config for the orin nano super
   services.nvpmodel.configFile = "${pkgs.nvidia-jetpack.l4t-nvpmodel}/etc/nvpmodel/nvpmodel_p3767_0003_super.conf";
 
+  services.create_ap = {
+    enable = true;
+    settings = {
+      INTERNET_IFACE = "eth0";
+      WIFI_IFACE = "wlan0";
+      SSID = "UCF Robotics Rover Network";
+      PASSPHRASE = "12345678";
+      # Optional: set FREQ_BAND if your card/clients need a specific band
+    };
+  };
+
   users.users.nixos = {
     isNormalUser = true;
     extraGroups = [
@@ -54,6 +65,7 @@
 
   networking = {
     firewall.enable = true;
+    networkmanager.enable = true;
     hostName = "curiosity";
     useDHCP = false;
     interfaces.eth0 = {

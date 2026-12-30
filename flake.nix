@@ -26,6 +26,9 @@
         ) rosPackages;
 
       rosDistroOverlays = final: prev: {
+        # Keep both CUDA-free: a CUDA-enabled SuiteSparse's cholmod.h needs CUDA
+        # headers, which a CPU-only Ceres build doesn't have.
+        suitesparse = prev.suitesparse.override { enableCuda = false; };
         ceres-solver = prev.ceres-solver.override { cudaSupport = false; };
         rosPackages = applyDistroOverlay (rfinal: rprev:
           (import ./overlay.nix rfinal rprev) // {
