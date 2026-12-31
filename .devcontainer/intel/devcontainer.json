@@ -23,10 +23,18 @@
     "DISPLAY": "${localEnv:DISPLAY}"
   },
   "forwardPorts": [
+    8764,
     8765
   ],
   // Use 'postCreateCommand' to run commands after the container is created.
   "postCreateCommand": "chmod +x ./devscripts/download_ros_pkgs.sh && ./devscripts/download_ros_pkgs.sh",
+    "features": {
+      "ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.1": {
+        "version": "latest",
+        "installDockerBuildx": true,
+        "dockerDashComposeVersion": "latest"
+      }
+    },
   // Configure tool-specific properties.
   "customizations": {
     "vscode": {

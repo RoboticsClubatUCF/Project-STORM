@@ -1,5 +1,14 @@
-log/
 build/
 install/
+log/
+.deps/
 .cache/
 .vscode
+__pycache__/
+.pytest_cache/
+*.pyc
+.ruff_cache/
+devshell**
+*.iso
+result/*
+result
